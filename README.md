@@ -84,7 +84,7 @@ sudo apt install -y curl xorriso rsync python3 cpio zstd initramfs-tools
 sudo bash os-builder/build-iso.sh
 ```
 
-Supports smart disk detection (1 disk → auto-install + 2nd-disk prompt; 2+ disks → interactive disk picker) and zero Ubuntu branding across GRUB, installer, and the ESXi-style locked DCUI.
+Supports smart disk detection (1 disk → auto-install + 2nd-disk prompt; 2+ disks → interactive disk picker) and zero Ubuntu branding across GRUB, installer, and the locked DCUI.
 
 ## Local UI Preview (Mock Mode)
 
