@@ -1,0 +1,15 @@
+[Unit]
+Description=Vasuki OS Firewall Loader (nftables)
+DefaultDependencies=no
+After=network-pre.target
+Before=network.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'if [ -f /etc/nftables.d/sharebox.nft ]; then /usr/sbin/nft -f /etc/nftables.d/sharebox.nft; fi'
+ExecStop=/bin/sh -c '/usr/sbin/nft delete table inet sharebox_fw 2>/dev/null || true'
+
+[Install]
+WantedBy=multi-user.target

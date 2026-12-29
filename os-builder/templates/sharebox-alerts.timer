@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Vasuki OS Alert Monitor every 15 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Unit=sharebox-alerts.service
+
+[Install]
+WantedBy=timers.target

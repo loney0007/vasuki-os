@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Vasuki OS — DSM</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b65c2'/%3E%3Crect x='6' y='8' width='20' height='6' rx='1.5' fill='none' stroke='white' stroke-width='2'/%3E%3Crect x='6' y='18' width='20' height='6' rx='1.5' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='10' cy='11' r='1.2' fill='white'/%3E%3Ccircle cx='10' cy='21' r='1.2' fill='white'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/css/app.css?v=6.1" />
+</head>
+<body>
+  <!-- SYNOLOGY DSM 7 LOGIN -->
+  <div id="login-view" class="dsm-wallpaper login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-badge" id="login-logo-box">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="6" rx="1.5"></rect>
+            <rect x="3" y="14" width="18" height="6" rx="1.5"></rect>
+            <circle cx="7" cy="7" r="1" fill="currentColor"></circle>
+            <circle cx="7" cy="17" r="1" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 id="login-title">Vasuki OS</h1>
+          <p id="login-subtitle">Enterprise File Server Appliance</p>
+        </div>
+      </div>
+
+      <form id="login-form" autocomplete="off">
+        <div class="field">
+          <label for="login-username">Account</label>
+          <input id="login-username" type="text" value="admin" placeholder="admin or AD username" required autofocus />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" placeholder="Enter your password" required />
+        </div>
+        <div class="field hidden" id="login-totp-wrap">
+          <label for="login-totp">2-Factor Code (TOTP / Recovery)</label>
+          <input id="login-totp" type="text" placeholder="6-digit code or XXXX-XXXX" autocomplete="one-time-code" />
+        </div>
+        <div id="login-error" class="inline-alert alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-submit">Sign In</button>
+      </form>
+
+      <div id="login-mode-hint" class="login-hint hidden">
+        Demo mode — sign in with <strong>admin / admin</strong>.
+      </div>
+      <div class="login-security-bar">
+        <span class="dot-ok"></span> HTTPS TLS 1.3 · <span id="login-footer">SMB · NFS · FTPS · SFTP · WebDAV · iSCSI · S3</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SYNOLOGY DSM 7 DESKTOP SHELL -->
+  <div id="app-shell" class="dsm-desktop dsm-wallpaper hidden">
+    <!-- Frosted Top Taskbar -->
+    <header class="dsm-taskbar">
+      <div class="dsm-tb-left">
+        <button class="dsm-launcher-btn" id="btn-dsm-home" title="Show Desktop / App Launcher">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+            <rect x="3" y="3" width="7" height="7" rx="1.8"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.8"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.8"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.8"></rect>
+          </svg>
+        </button>
+        <div class="dsm-tb-brand">
+          <div class="brand-mark" id="top-logo-box">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="6" rx="1.5"></rect>
+              <rect x="3" y="14" width="18" height="6" rx="1.5"></rect>
+              <circle cx="7" cy="7" r="1" fill="currentColor"></circle>
+              <circle cx="7" cy="17" r="1" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <span class="brand-name" id="top-brand-name">Vasuki OS</span>
+          <span class="brand-host" id="top-host-fqdn">connecting…</span>
+        </div>
+      </div>
+
+      <div class="dsm-tb-right">
+        <span id="top-mode-badge" class="tb-pill tb-demo hidden">Demo</span>
+        <span id="top-ad-badge" class="tb-pill tb-ok">AD</span>
+        <span id="top-lock-badge" class="tb-pill tb-ok">Locked</span>
+        <button class="btn-ghost-light hidden" id="btn-open-wizard" title="Run Guided Setup Wizard">Wizard</button>
+        <button class="icon-btn-dark" id="btn-theme-toggle" title="Toggle Light / Dark theme" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <span id="top-user-badge" class="tb-user hidden">admin</span>
+        <button class="btn-ghost-light" id="btn-logout" title="Sign Out">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- Desktop Icon Grid (Shown when no window is maximized or on Home) -->
+    <div id="dsm-desktop-grid" class="dsm-icon-canvas">
+      <div class="dsm-greeting">
+        <h2 id="dsm-welcome-host">Vasuki OS</h2>
+        <p id="dsm-welcome-sub">Select an app below to manage your file server</p>
+      </div>
+      <div class="dsm-app-grid" id="dsm-app-grid"></div>
+    </div>
+
+    <!-- Floating DSM 7 App Window -->
+    <div id="dsm-window" class="dsm-window hidden">
+      <div class="dsm-win-titlebar">
+        <div class="dsm-win-title">
+          <span class="dsm-win-ico" id="win-ico"></span>
+          <span id="win-title-text">Resource Monitor</span>
+        </div>
+        <div class="dsm-win-controls">
+          <button class="win-ctrl" id="win-btn-min" title="Back to Desktop">—</button>
+          <button class="win-ctrl" id="win-btn-max" title="Maximize / Restore">□</button>
+          <button class="win-ctrl win-close" id="win-btn-close" title="Close App">×</button>
+        </div>
+      </div>
+      <div class="dsm-win-body">
+        <section id="tab-system" class="tab-panel"></section>
+        <section id="tab-shares" class="tab-panel"></section>
+        <section id="tab-protocols" class="tab-panel"></section>
+        <section id="tab-ad" class="tab-panel"></section>
+        <section id="tab-storage" class="tab-panel"></section>
+        <section id="tab-network" class="tab-panel"></section>
+        <section id="tab-audit" class="tab-panel"></section>
+        <section id="tab-users" class="tab-panel"></section>
+        <section id="tab-sync" class="tab-panel"></section>
+        <section id="tab-security" class="tab-panel"></section>
+        <section id="tab-settings" class="tab-panel"></section>
+      </div>
+    </div>
+
+    <!-- Floating Frosted Bottom Dock -->
+    <footer class="dsm-dock-wrap">
+      <div class="dsm-dock" id="dsm-dock"></div>
+    </footer>
+  </div>
+
+  <!-- MODAL ROOT -->
+  <div id="modal-root" class="modal-backdrop hidden"></div>
+
+  <!-- TOAST STACK -->
+  <div id="toast-root" class="toast-stack"></div>
+
+  <script src="/js/app.js?v=6.1"></script>
+  <script src="/js/v6_ui.js?v=6.1"></script>
+</body>
+</html>

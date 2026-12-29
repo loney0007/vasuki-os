@@ -1,0 +1,22 @@
+# Disk images & build outputs
+*.iso
+*.img
+output-vasuki/
+output-sharebox/
+
+# Local runtime state & secrets
+.local-state/
+*.key
+*.pem
+*.crt
+*.env
+admin.json
+session.secret
+
+# Python / OS / IDE
+__pycache__/
+*.pyc
+.venv/
+*.log
+.DS_Store
+Thumbs.db

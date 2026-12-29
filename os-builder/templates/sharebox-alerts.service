@@ -1,0 +1,7 @@
+[Unit]
+Description=Vasuki OS Alert Evaluator
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/sharebox/venv/bin/python /opt/sharebox/backend/app/alert_cron.py

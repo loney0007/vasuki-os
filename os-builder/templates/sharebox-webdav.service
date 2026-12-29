@@ -1,0 +1,13 @@
+[Unit]
+Description=Vasuki OS WebDAV Service (rclone)
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/var/lib/sharebox/webdav.env
+ExecStart=/usr/bin/rclone serve webdav "${WEBDAV_ROOT}" --addr 127.0.0.1:8085 --baseurl /webdav --user "${WEBDAV_USER}" --pass "${WEBDAV_PASS}"
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

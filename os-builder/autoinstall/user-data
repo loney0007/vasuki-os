@@ -1,0 +1,49 @@
+#cloud-config
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+
+  # Smart disk logic (fallback autoinstall config — default ISO boot uses the branded Vasuki OS GUI installer):
+  # - 1 disk  -> installs directly onto that disk and prompts for a 2nd File Shares disk on first boot.
+  # - 2+ disks -> pauses on the interactive Storage screen so you pick which disk to install Vasuki OS on.
+  interactive-sections: []
+
+  early-commands:
+    - bash /cdrom/vasuki/os-builder/autoinstall/select-install-disk.sh
+
+  identity:
+    hostname: vasuki
+    username: vasuki
+    # Default password: "vasuki" — change immediately on first login!
+    password: "$6$vasukios$WYqXRbMhjw56.Rk5hQWLPlyTPeCnN7UNd0f.kMCYEjLgWE0DDpOUcaNgeo93bAzXfuov4KnJsntVA.w2svaxQ1"
+
+  ssh:
+    install-server: true
+    allow-pw: true
+
+  network:
+    version: 2
+    ethernets:
+      all-en:
+        match:
+          name: "en*"
+        dhcp4: true
+      all-eth:
+        match:
+          name: "eth*"
+        dhcp4: true
+
+  late-commands:
+    # Copy Vasuki OS appliance payload into target VM
+    - mkdir -p /target/opt/sharebox-src /target/var/lib/sharebox
+    - cp -a /cdrom/vasuki/. /target/opt/sharebox-src/
+    - chmod +x /target/opt/sharebox-src/os-builder/scripts/*.sh /target/opt/sharebox-src/console/*.sh
+    # Persist single-disk marker so first boot reminds the user to attach a 2nd disk for File Shares
+    - sh -c 'if [ -f /tmp/vasuki-single-disk ]; then echo "{\"needs_data_disk\": true}" > /target/var/lib/sharebox/needs_data_disk.json; fi'
+    # Install one-shot first-boot service (runs install-appliance.sh when systemd IS PID 1!)
+    - cp /target/opt/sharebox-src/os-builder/templates/vasuki-firstboot.service /target/etc/systemd/system/vasuki-firstboot.service
+    - curtin in-target --target=/target -- systemctl enable vasuki-firstboot.service
+    # Show clear message on tty1 during first-boot provisioning
+    - curtin in-target --target=/target -- sh -c 'echo "Vasuki OS first-boot setup is running automatically..." > /etc/issue.vasuki'

@@ -1,0 +1,21 @@
+[global]
+   workgroup = WORKGROUP
+   security = user
+   server string = Vasuki File Server
+   include = registry
+
+   # Native Windows ACL support (switches to ADS/Winbind when joined via Web GUI)
+   vfs objects = acl_xattr
+   map acl inherit = yes
+   store dos attributes = yes
+   inherit acls = yes
+   inherit permissions = yes
+
+   server min protocol = SMB2_10
+   client min protocol = SMB2_10
+   restrict anonymous = 2
+   map to guest = never
+   load printers = no
+   printing = bsd
+   printcap name = /dev/null
+   disable spoolss = yes

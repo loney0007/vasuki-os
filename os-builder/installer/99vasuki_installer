@@ -1,0 +1,158 @@
+#!/bin/sh
+
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "${1:-}" in
+  prereqs) prereqs; exit 0 ;;
+esac
+
+# Vasuki OS live ISO casper-bottom hook:
+#   - Masks Subiquity & live getty autologin completely
+#   - Overrides hostname, /etc/issue, /etc/os-release to Vasuki OS
+#   - Copies vasuki-installer.sh directly into /root/usr/local/sbin/ (zero /cdrom wait race)
+#   - Launches branded Vasuki OS whiptail installer cleanly on tty1 with visible status
+
+[ -d /root/etc/systemd/system ] || exit 0
+mkdir -p /root/var/log /root/usr/local/sbin
+echo "[Vasuki OS] 99vasuki_installer executed" > /root/var/log/vasuki-hook.log
+
+# 1. Override hostname & banners so NO console (including Alt+F2) says ubuntu-server
+echo "vasuki" > /root/etc/hostname
+cat > /root/etc/hosts <<'EOF'
+127.0.0.1 localhost
+127.0.1.1 vasuki
+::1 localhost ip6-localhost ip6-loopback
+EOF
+cat > /root/etc/os-release <<'EOF'
+PRETTY_NAME="Vasuki OS 1.0 Installer"
+NAME="Vasuki OS"
+VERSION_ID="1.0"
+ID=vasuki
+ID_LIKE="ubuntu debian"
+EOF
+cp -f /root/etc/os-release /root/usr/lib/os-release 2>/dev/null || true
+cat > /root/etc/lsb-release <<'EOF'
+DISTRIB_ID=Vasuki
+DISTRIB_RELEASE=1.0
+DISTRIB_CODENAME=noble
+DISTRIB_DESCRIPTION="Vasuki OS 1.0 Installer"
+EOF
+printf "\nVasuki OS 1.0 Installer — \\n \\l\n\n" > /root/etc/issue
+echo "Vasuki OS 1.0 Installer" > /root/etc/issue.net
+echo "Welcome to Vasuki OS 1.0 Installer" > /root/etc/motd
+rm -f /root/etc/update-motd.d/* 2>/dev/null || true
+
+# 2. Bake installer script directly into live rootfs so it starts instantly
+if [ -f /vasuki-installer.sh ]; then
+  cp -f /vasuki-installer.sh /root/usr/local/sbin/vasuki-installer.sh
+  chmod 755 /root/usr/local/sbin/vasuki-installer.sh
+fi
+
+# 3. Mask Subiquity & noisy Ubuntu live units so nothing bleeds over the Vasuki OS Installer UI
+for u in \
+  snap.subiquity.subiquity-service.service \
+  snap.subiquity.subiquity-server.service \
+  snapd.service \
+  snapd.socket \
+  snapd.seeded.service \
+  snapd.hold.service \
+  cloud-init.service \
+  cloud-init-local.service \
+  cloud-config.service \
+  cloud-final.service \
+  apport.service \
+  pollinate.service \
+  casper-md5check.service \
+  getty@tty1.service; do
+  rm -f "/root/etc/systemd/system/${u}" \
+        "/root/etc/systemd/system/multi-user.target.wants/${u}" \
+        "/root/etc/systemd/system/sockets.target.wants/${u}" \
+        "/root/etc/systemd/system/getty.target.wants/${u}"
+  ln -sf /dev/null "/root/etc/systemd/system/${u}"
+done
+# Also mask any snap-subiquity-*.mount units
+for m in /root/etc/systemd/system/snap-subiquity-*.mount; do
+  [ -e "$m" ] || continue
+  bn="$(basename "$m")"
+  rm -f "/root/etc/systemd/system/multi-user.target.wants/${bn}" \
+        "/root/etc/systemd/system/snapd.mounts.target.wants/${bn}"
+done
+rm -f /root/usr/lib/systemd/system/getty@.service.d/autologin.conf \
+      /root/usr/lib/systemd/system/serial-getty@.service.d/subiquity-serial.conf 2>/dev/null || true
+
+# 4. Rescue mode: give plain root/login shell on tty1
+if grep -qw "vasuki.rescue" /proc/cmdline; then
+  rm -f /root/etc/systemd/system/getty@tty1.service
+  ln -sf /usr/lib/systemd/system/getty@tty1.service /root/etc/systemd/system/getty.target.wants/getty@tty1.service
+  exit 0
+fi
+
+# 5. Create visible wrapper that ALWAYS shows progress and never silently loops black
+cat > /root/usr/local/sbin/vasuki-launch.sh <<'EOF'
+#!/usr/bin/env bash
+export TERM=linux
+clear
+echo "================================================================"
+echo "               Vasuki OS 1.0 — Appliance Installer              "
+echo "================================================================"
+echo ""
+for step in 1 2 3 4 5; do
+  if [ -d /cdrom/casper ] || [ -d /run/live/medium/casper ]; then
+    break
+  fi
+  echo "  [Loading] Waiting for Vasuki OS installation media ($step/5)..."
+  sleep 1
+done
+SCRIPT="/usr/local/sbin/vasuki-installer.sh"
+if [ ! -x "${SCRIPT}" ] && [ -x /cdrom/vasuki/os-builder/installer/vasuki-installer.sh ]; then
+  SCRIPT="/cdrom/vasuki/os-builder/installer/vasuki-installer.sh"
+fi
+if [ ! -x "${SCRIPT}" ]; then
+  echo ""
+  echo "  ERROR: Installer script not found! Log: /var/log/vasuki-install.log"
+  echo "  Dropping to Vasuki OS Rescue Shell..."
+  exec /bin/bash
+fi
+echo "  [Ready] Launching Vasuki OS Setup Wizard..."
+sleep 1
+bash "${SCRIPT}"
+RC=$?
+if [ "${RC}" -ne 0 ]; then
+  echo ""
+  echo "  Vasuki OS Installer exited with code ${RC}."
+  echo "  Check log: /var/log/vasuki-install.log"
+  echo "  Type 'bash /usr/local/sbin/vasuki-installer.sh' to retry."
+  exec /bin/bash
+fi
+EOF
+chmod 755 /root/usr/local/sbin/vasuki-launch.sh
+
+cat > /root/etc/systemd/system/vasuki-installer.service <<'EOF'
+[Unit]
+Description=Vasuki OS Branded Installer
+After=local-fs.target systemd-udevd.service systemd-user-sessions.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+Environment=TERM=linux
+ExecStartPre=-/usr/bin/chvt 1
+ExecStartPre=-/usr/bin/dmesg -n 1
+ExecStart=/usr/local/sbin/vasuki-launch.sh
+StandardInput=tty-force
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+mkdir -p /root/etc/systemd/system/multi-user.target.wants
+ln -sf /etc/systemd/system/vasuki-installer.service /root/etc/systemd/system/multi-user.target.wants/vasuki-installer.service
+echo "[Vasuki OS] vasuki-installer.service enabled" >> /root/var/log/vasuki-hook.log
+exit 0

@@ -1,0 +1,20 @@
+[Unit]
+Description=Vasuki OS First-Boot Appliance Setup
+After=network-online.target systemd-resolved.service systemd-networkd.service
+Wants=network-online.target
+ConditionPathExists=!/var/lib/sharebox/.vasuki_firstboot_done
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+StandardOutput=append:/var/log/vasuki-firstboot.log
+StandardError=append:/var/log/vasuki-firstboot.log
+ExecStartPre=/bin/sh -c 'echo "[Vasuki OS] First-boot setup: checking network and DNS..."; if ! getent hosts archive.ubuntu.com >/dev/null 2>&1; then systemctl restart systemd-networkd systemd-resolved >/dev/null 2>&1 || true; fi; for i in $(seq 1 30); do if getent hosts archive.ubuntu.com >/dev/null 2>&1; then echo "[Vasuki OS] Network and DNS ready."; exit 0; fi; sleep 2; done; echo "[Vasuki OS] ERROR: DNS still unreachable after 60s. Configure IP/DNS via <F2> on the console to retry."; exit 1'
+ExecStart=/usr/bin/env bash /opt/sharebox-src/os-builder/scripts/install-appliance.sh
+ExecStartPost=/usr/bin/touch /var/lib/sharebox/.vasuki_firstboot_done
+ExecStartPost=/usr/bin/systemctl disable vasuki-firstboot.service
+ExecStartPost=/usr/bin/systemctl restart sharebox-tui.service
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

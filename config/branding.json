@@ -1,0 +1,9 @@
+{
+  "product_name": "Vasuki OS",
+  "product_subtitle": "DSM File Server Appliance",
+  "vendor": "Vasuki OS Appliance",
+  "accent_color": "#0b65c2",
+  "accent_hover": "#08509b",
+  "default_hostname": "vasuki",
+  "support_note": "Managed via Web GUI • SMB • NFS • FTPS • SFTP • WebDAV • iSCSI • S3"
+}

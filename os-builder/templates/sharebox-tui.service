@@ -1,0 +1,21 @@
+[Unit]
+Description=Vasuki OS Console Menu (tty1)
+After=systemd-user-sessions.service sharebox-api.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+Environment=TERM=linux
+ExecStartPre=-/usr/bin/chvt 1
+ExecStart=/opt/sharebox/console/sharebox-tui.sh
+StandardInput=tty-force
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
