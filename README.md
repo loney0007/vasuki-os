@@ -1,8 +1,8 @@
 # Vasuki OS
 
-A lightweight, **Ubuntu 22.04/24.04 LTS & Debian 12/13 VM file-sharing appliance** with a **Synology DSM 7-style Web GUI**, **Active Directory + Local Users & Groups**, **hard kernel-enforced per-share quotas** (`prjquota`), **multi-protocol sharing** (**SMB, NFS, FTP/FTPS, SFTP, WebDAV, iSCSI, S3 Object Storage**), **HTTPS enforced**, **VMware ESXi-style locked console (`tty1`)**, and **Appliance Lock Mode** — no RAID or ZFS bloat required.
+A lightweight, **Ubuntu 22.04/24.04 LTS VM file-sharing appliance** with a  **Active Directory + Local Users & Groups**, **hard kernel-enforced per-share quotas** (`prjquota`), **multi-protocol sharing** (**SMB, NFS, FTP/FTPS, SFTP, WebDAV, iSCSI, S3 Object Storage**), **HTTPS enforced**, ** locked console (`tty1`)**, and **Appliance Lock Mode** — no RAID or ZFS bloat required.
 
-## One-Click Install (Ubuntu 22.04/24.04 LTS or Debian 12/13)
+## One-Click Install (Ubuntu 22.04/24.04 LTS)
 
 On a fresh minimal VM (2 vCPU, 2–4 GB RAM, 16 GB+ OS disk + 1+ data disk):
 
@@ -19,7 +19,7 @@ curl -fsSL https://raw.githubusercontent.com/loney0007/vasuki-os/main/install.sh
 After installation completes:
 1. Open **`https://<vm-ip>`** in your browser (port 80 redirects to HTTPS 443).
 2. Sign in with **`admin` / `admin`**, change the password, and finish the Setup Wizard.
-3. `tty1` switches to the **VMware ESXi-style locked Direct Console (DCUI)** showing Hostname, IP, Web GUI URL, and active ports (`<F2>` network/password/SSH/firewall, `<F12>` power).
+3. `tty1` switches to the **locked Direct Console (DCUI)** showing Hostname, IP, Web GUI URL, and active ports (`<F2>` network/password/SSH/firewall, `<F12>` power).
 
 ## Highlights
 
@@ -30,8 +30,8 @@ After installation completes:
   - Unified **Local + AD** Share Permissions picker and **Access Inspector** (shows effective permission & matching rule trace).
 - **Storage & Data Protection:** Hard kernel-enforced **project quotas** (`ext4`/`XFS` `prjquota`), snapshots with **WORM immutable lock**, Recycle Bin auto-purge, **Cloud/NAS Sync jobs** (`rclone`/`rsync`), **Cross-Share File Search**, **Expiring/Password-Protected Share Links**, and **Storage Analytics** (largest folders, file types, SHA-256 duplicate finder).
 - **Security & Operations:** Enforced HTTPS with security headers, **TOTP 2FA**, **Brute-force Auto-Ban** (`nftables` + allowlist/unban), ClamAV scan/quarantine hooks, CSV/JSON **Compliance Reports**, offline `.vasuki` SHA-256 update bundle verifier, VLAN/bonding/static routes/IPv6/MTU, Let's Encrypt ACME, SNMP v2c/v3, **Prometheus `/metrics`**, and **Appliance Lock Mode**.
-- **Synology DSM 7 Web GUI:** Zero build step (vanilla HTML/CSS/JS), desktop grid + floating windows + bottom dock, dark/light mode (`color-scheme`, adaptive scrollbars, frosted glass, sticky container-aware tables), and selectable wallpaper presets.
-- **VMware ESXi-Style Locked Console (`tty1`):** No direct OS shell, `tty2–tty6` masked, password-gated `<F2>`/`<F12>`, SSH disabled by default until toggled on.
+- ** DSM 7 Web GUI:** Zero build step (vanilla HTML/CSS/JS), desktop grid + floating windows + bottom dock, dark/light mode (`color-scheme`, adaptive scrollbars, frosted glass, sticky container-aware tables), and selectable wallpaper presets.
+- **Locked Console (`tty1`):** No direct OS shell, `tty2–tty6` masked, password-gated `<F2>`/`<F12>`, SSH disabled by default until toggled on.
 
 ## Directory Layout
 
@@ -49,14 +49,14 @@ vasuki-os/
 │       ├── v5_protocols.py            # Hard prjquota + FTPS/SFTP/WebDAV/iSCSI/S3
 │       ├── v6_suite.py                # Local users/groups, links, sync, analytics,
 │       │                              # auto-ban, AV, compliance, SNMP, ACME, metrics
-│       └── system_backend.py          # LiveDebianBackend & MockBackend
-├── web/                               # Synology DSM 7-style Web GUI (no build step)
+│       └── system_backend.py          # LiveBackend & MockBackend
+├── web/                               # Web GUI (no build step)
 │   ├── index.html
 │   ├── css/app.css
 │   └── js/
 │       ├── app.js
 │       └── v6_ui.js
-├── console/sharebox-tui.sh            # ESXi-style locked tty1 DCUI
+├── console/sharebox-tui.sh            # locked tty1 DCUI
 └── os-builder/
     ├── build-iso.sh                   # Build a bootable hybrid BIOS+UEFI ISO (Linux)
     ├── installer/                     # Branded whiptail installer + casper hook
@@ -77,7 +77,7 @@ sudo sharebox-lock lock
 
 ## Optional: Build Your Own Bootable ISO
 
-Run on an Ubuntu/Debian host (ISOs are intentionally not stored in Git):
+Run on an Ubuntu/ host (ISOs are intentionally not stored in Git):
 
 ```bash
 sudo apt install -y curl xorriso rsync python3 cpio zstd initramfs-tools
